@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>India Population Visualization</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f0f0; text-align: center; padding: 20px; }
+    h1 { color: #333; }
+    .chart-container { background: white; padding: 20px; margin: 20px auto; border-radius: 10px;
+      max-width: 800px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    canvas { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>India's Population (World Bank Data) & Histogram</h1>
+
+  <!-- Population Chart -->
+  <div class="chart-container">
+    <h2>Total Population Trend (2000–2024)</h2>
+    <canvas id="popTrendChart"></canvas>
+  </div>
+
+  <!-- Histogram Chart -->
+  <div class="chart-container">
+    <h2>Sample Histogram of Age Distribution</h2>
+    <canvas id="ageHistogram"></canvas>
+  </div>
+
+  <script>
+    // ----------- World Bank Data: Population (India) -----------
+    fetch('https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?format=json&date=2000:2024')
+      .then(response => response.json())
+      .then(json => {
+        const raw = json[1].filter(item => item.value !== null);
+        const years = raw.map(r => r.date).reverse();
+        const popsMillions = raw.map(r => r.value / 1e6).reverse(); // convert to millions
+
+        const ctxPop = document.getElementById('popTrendChart').getContext('2d');
+        new Chart(ctxPop, {
+          type: 'line', // line chart looks better for time series
+          data: {
+            labels: years,
+            datasets: [{
+              label: 'Population (millions)',
+              data: popsMillions,
+              fill: true,
+              borderColor: 'skyblue',
+              backgroundColor: 'rgba(135,206,235,0.3)',
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              title: {
+                display: true,
+                text: 'India — Total Population (2000–2024, in millions)'
+              }
+            },
+            scales: {
+              x: { title: { display: true, text: 'Year' } },
+              y: { title: { display: true, text: 'Population (millions)' }, beginAtZero: false }
+            }
+          }
+        });
+      });
+
+    // ----------- Histogram Example -----------
+    const ages = [5, 8, 15, 18, 22, 25, 28, 32, 35, 38, 42, 47, 52, 58, 63, 70, 75];
+    const bins = [0, 20, 40, 60, 80];
+    const freq = [0, 0, 0, 0];
+
+    ages.forEach(age => {
+      if (age <= 20) freq[0]++;
+      else if (age <= 40) freq[1]++;
+      else if (age <= 60) freq[2]++;
+      else freq[3]++;
+    });
+
+    const ctxHist = document.getElementById('ageHistogram').getContext('2d');
+    new Chart(ctxHist, {
+      type: 'bar',
+      data: {
+        labels: ['0–20', '21–40', '41–60', '61–80'],
+        datasets: [{
+          label: 'Frequency',
+          data: freq,
+          backgroundColor: 'pink',
+          borderColor: 'black',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Sample Histogram of Age Distribution'
+          },
+          legend: { display: false }
+        },
+        scales: {
+          x: { title: { display: true, text: 'Age Groups' } },
+          y: { title: { display: true, text: 'Frequency' }, beginAtZero: true }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
